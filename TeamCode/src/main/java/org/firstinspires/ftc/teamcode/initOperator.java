@@ -26,7 +26,7 @@ public class initOperator {
 //    public final double flowerDown = 0.95;
 //    public final double flowerUp = 0;
     public final double closeGate = 0;
-    public final double openGate = 0.4;
+    public final double openGate = 0.3;
     public static double shootP = 90;
     public static double shootI = 0.075;
     public static double shootD = 9;

@@ -2,7 +2,6 @@ package org.firstinspires.ftc.teamcode;
 
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
-
 import org.firstinspires.ftc.robotcore.external.hardware.camera.WebcamName;
 import org.firstinspires.ftc.vision.VisionPortal;
 import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
@@ -70,18 +69,23 @@ public class shootAuto extends LinearOpMode {
                 blackboard.put("Alliance", "None");
             }
             telemetry.update();
-            
+
 
             robot.operator.gate.setPosition(robot.operator.openGate);
-
+//
 //            double targetVelocity = 4 * tagDist + 942;
+//
+//            autoFunc.shoot(targetVelocity);
             autoFunc.forward(4.0, set_power);
             autoFunc.shoot(1225);
             autoFunc.left(39.0, set_power);
-            autoFunc.forward(75.0, set_power);
-            autoFunc.left(33.0, set_power);
-            autoFunc.right(3.0, 0.4);
-        
+            autoFunc.forward(80.0, set_power);
+            autoFunc.left(37.0, set_power);
+            autoFunc.right(2.0, 0.4);
+
+
+
+
 //            autoFunc.left(36.0, set_power);
 //            autoFunc.forward(26.0, set_power);
 //            autoFunc.turn_right(90.0, set_power);
