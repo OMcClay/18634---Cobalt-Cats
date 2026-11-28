@@ -23,6 +23,7 @@ public class shootAuto extends LinearOpMode {
         robot.init(hardwareMap);
         autoFunc = new autoFunctions(this, robot);
         double set_power = 0.7;
+        double tagDist = 0;
 
         tagProcessor = new AprilTagProcessor.Builder().build();
         visionPortal = new VisionPortal.Builder().setCamera(hardwareMap.get(WebcamName.class, "Eyes")).addProcessor(tagProcessor).build();
@@ -36,6 +37,7 @@ public class shootAuto extends LinearOpMode {
         waitForStart();
 
         if (opModeIsActive()) {
+
             for (AprilTagDetection detection : tagProcessor.getDetections()) {
                 if (detection instanceof AprilTagClusterDetection) {
                     AprilTagClusterDetection detectedCluster = (AprilTagClusterDetection) detection;
@@ -44,7 +46,7 @@ public class shootAuto extends LinearOpMode {
 
                     //right side up?
                     if (Math.abs(clusterRoll) < 90) {
-                        double tagDist = detectedCluster.ftcPose.range;
+                        tagDist = detectedCluster.ftcPose.range;
                         if (tagDist < closestCluster) {
                             closestClusterName = clusterName;
                             closestCluster = tagDist;
@@ -68,13 +70,17 @@ public class shootAuto extends LinearOpMode {
                 blackboard.put("Alliance", "None");
             }
             telemetry.update();
+            
 
             robot.operator.gate.setPosition(robot.operator.openGate);
+
+//            double targetVelocity = 4 * tagDist + 942;
             autoFunc.forward(4.0, set_power);
-            autoFunc.shoot(1200);
-            autoFunc.left(36.0, set_power);
-            autoFunc.forward(68.0, set_power);
-            autoFunc.left(25.0, set_power);
+            autoFunc.shoot(1225);
+            autoFunc.left(39.0, set_power);
+            autoFunc.forward(75.0, set_power);
+            autoFunc.left(33.0, set_power);
+            autoFunc.right(3.0, 0.4);
         
 //            autoFunc.left(36.0, set_power);
 //            autoFunc.forward(26.0, set_power);
