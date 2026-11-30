@@ -162,7 +162,6 @@ public class teleOp extends LinearOpMode {
     public void operator() {
         //Gate Control
         if(!square) {
-            // manual gate
             if (gamepad2.right_bumper) {
                 gatePos = "open";
                 Operator.gate.setPosition(Operator.openGate);
@@ -200,7 +199,6 @@ public class teleOp extends LinearOpMode {
         // Shoot
         if (gamepad2.square) {
             square = true;
-            //Target Velocity from equation
             if (lastTagTime < 10) {
                 if (!(tagDist >= 0)) {
                     targetVelocity = 1180;
@@ -218,26 +216,21 @@ public class teleOp extends LinearOpMode {
                 Operator.flyWheel.setVelocity(-1000);
                 Operator.gate.setPosition(Operator.closeGate);
             } else {
-                //Once reversed, set the velocity to the target velocity
+                // once reversed, set the velocity to the target velocity
                 Operator.flyWheel.setVelocity(targetVelocity);
             }
 
-            //Shoot (after shooters have been reversed and gate is open)
             if (Operator.gate.getPosition() == Operator.openGate && lastShootTime < timer.seconds() - 1.5) {
                 if (!(gamepad2.left_trigger > 0.2)) {
-                    //Controls shooting using transfer & intake instead of gate
                     if (!(targetVelocity == 0 ) && (Operator.flyWheel.getVelocity() > (targetVelocity - 30) && Operator.flyWheel.getVelocity() < (targetVelocity + 30))){
-                        //If up to speed, run intake & transfer to feed into shooting
                         Operator.transfer.setPower(0.85);
                         Operator.intake.setPower(0.85);
                     } else {
-                        //If not up to speed, then prevent balls from going in to shoot
                         Operator.transfer.setPower(0);
                         Operator.intake.setPower(0);
                     }
 
                 } else {
-                    //Manually control intake and transfer
                     intakeAndTransfer();
                 }
 
