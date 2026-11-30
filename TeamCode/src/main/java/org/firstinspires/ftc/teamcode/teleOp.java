@@ -171,7 +171,6 @@ public class teleOp extends LinearOpMode {
             }
         } else {
             if (gamepad2.left_bumper) {
-                //Left bumper stops gate being automatically open with square, then manual control gate
                 if (gamepad2.right_bumper) {
                     gatePos = "open";
                     Operator.gate.setPosition(Operator.openGate);
