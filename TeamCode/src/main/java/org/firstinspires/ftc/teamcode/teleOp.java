@@ -163,29 +163,45 @@ public class teleOp extends LinearOpMode {
         return target != 0 && Math.abs(velocity - target) < tolerance;
     }
 
+
     public void operator() {
         double NOWcurrently = timer.seconds();
         double velocity = Operator.flyWheel.getVelocity();
-        double target = targetVelocity;
-        boolean shooting = gamepad2.square;
-        boolean leftBumper = gamepad2.left_bumper;
-        boolean rightBumper = gamepad2.right_bumper;
-        boolean shooterReady = isFlywheelReady(velocity, target, 30);
-        boolean gateReady = isFlywheelReady(velocity, target, 150);
-        boolean openGate = shooting && !leftBumper ? gateReady : rightBumper;
+        boolean shooterReady = isFlywheelReady(velocity, targetVelocity, 30);
+        boolean gateReady = isFlywheelReady(velocity, targetVelocity, 150);
 
-        if (openGate) {
-            Operator.gate.setPosition(Operator.openGate);
-            gatePos = "open";
+        if (!square) {
+            if (gamepad2.right_bumper) {
+                gatePos = "open";
+                Operator.gate.setPosition(Operator.openGate);
+            } else {
+                gatePos = "closed";
+                Operator.gate.setPosition(Operator.closeGate);
+            }
         } else {
-            Operator.gate.setPosition(Operator.closeGate);
-            gatePos = "closed";
+            if (gamepad2.left_bumper) {
+                if (gamepad2.right_bumper) {
+                    gatePos = "open";
+                    Operator.gate.setPosition(Operator.openGate);
+                } else {
+                    gatePos = "closed";
+                    Operator.gate.setPosition(Operator.closeGate);
+                }
+            } else {
+                if (gateReady) {
+                    Operator.gate.setPosition(Operator.openGate);
+                    gatePos = "open";
+                } else {
+                    Operator.gate.setPosition(Operator.closeGate);
+                    gatePos = "closed";
+                }
+            }
         }
         if (shooterReady && !wasShooterReady) {
             gamepad2.rumble(250);
         }
         wasShooterReady = shooterReady;
-        if (shooting) {
+        if (gamepad2.square) {
             square = true;
             if (lastTagTime < 10) {
                 if (tagDist < 0) {
@@ -194,33 +210,34 @@ public class teleOp extends LinearOpMode {
                     targetVelocity = Operator.velocityM * tagDist + Operator.velocityB;
                 }
             }
-            target = targetVelocity;
             if (lastShootTime > NOWcurrently - 0.3) {
                 Operator.transfer.setPower(-0.3);
                 Operator.intake.setPower(-0.15);
                 Operator.flyWheel.setVelocity(-1000);
                 Operator.gate.setPosition(Operator.closeGate);
-                openGate = false;
-                gatePos = "closed";
             } else {
-                Operator.flyWheel.setVelocity(target);
+                Operator.flyWheel.setVelocity(targetVelocity);
             }
-            if (openGate && lastShootTime < NOWcurrently - 1.5) {
-                if (gamepad2.left_trigger > 0.2) {
-                    intakeAndTransfer();
-                } else if (isFlywheelReady(Operator.flyWheel.getVelocity(), target, 30)) {
-                    Operator.transfer.setPower(0.85);
-                    Operator.intake.setPower(0.85);
-
+            if (Operator.gate.getPosition() == Operator.openGate && lastShootTime < NOWcurrently - 1.5) {
+                if (gamepad2.left_trigger <= 0.2) {
+                    if (isFlywheelReady(Operator.flyWheel.getVelocity(), targetVelocity, 30)) {
+                        Operator.transfer.setPower(0.85);
+                        Operator.intake.setPower(0.85);
+                    } else {
+                        Operator.transfer.setPower(0);
+                        Operator.intake.setPower(0);
+                    }
                 } else {
-                    Operator.transfer.setPower(0);
-                    Operator.intake.setPower(0);
+                    intakeAndTransfer();
                 }
             }
             lastSquare = NOWcurrently;
+
         } else {
             square = false;
-            if (lastSquare > NOWcurrently - 1) targetVelocity = 0;
+            if (lastSquare > NOWcurrently - 1) {
+                targetVelocity = 0;
+            }
             if (flyWheelTime <= NOWcurrently - 0.3) {
                 if (gamepad2.triangle && !flyWheelStatus) {
                     targetVelocity = 1300;
@@ -249,10 +266,9 @@ public class teleOp extends LinearOpMode {
                     flyWheelStatus = false;
                     flyWheelTime = NOWcurrently;
                 }
+                Operator.flyWheel.setVelocity(targetVelocity);
             }
-            Operator.flyWheel.setVelocity(targetVelocity);
-            // Intake and transfer
-            if (leftBumper) {
+            if (gamepad2.left_bumper) {
                 if (isFlywheelReady(Operator.flyWheel.getVelocity(), targetVelocity, 40)) {
                     Operator.transfer.setPower(0.85);
                     Operator.intake.setPower(0.85);
@@ -273,7 +289,6 @@ public class teleOp extends LinearOpMode {
         telemetry.addData("Tag Bearing", tagBear);
         telemetry.update();
     }
-
 
     public void intakeAndTransfer() {
         //Intake & transfer speed
