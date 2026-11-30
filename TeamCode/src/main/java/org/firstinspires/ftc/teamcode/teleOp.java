@@ -133,7 +133,6 @@ public class teleOp extends LinearOpMode {
         boolean lockOn = gamepad1.left_bumper;
         if (lastTagTime < 5) {
             if (lockOn) {
-
                 double error = tagBear - aimOff;
                 double derivative = error - lastAimError;
                 pivot = Math.abs(error) < aimDead ? 0 : Range.clip(-error * turnGain - derivative * turnD, -maxTurn, maxTurn);
@@ -165,19 +164,14 @@ public class teleOp extends LinearOpMode {
     }
 
     public void operator() {
-
-        double now = timer.seconds();
+        double NOWcurrently = timer.seconds();
         double velocity = Operator.flyWheel.getVelocity();
         double target = targetVelocity;
-
         boolean shooting = gamepad2.square;
         boolean leftBumper = gamepad2.left_bumper;
         boolean rightBumper = gamepad2.right_bumper;
-
         boolean shooterReady = isFlywheelReady(velocity, target, 30);
         boolean gateReady = isFlywheelReady(velocity, target, 150);
-
-        // Gate control
         boolean openGate = shooting && !leftBumper ? gateReady : rightBumper;
 
         if (openGate) {
@@ -187,19 +181,12 @@ public class teleOp extends LinearOpMode {
             Operator.gate.setPosition(Operator.closeGate);
             gatePos = "closed";
         }
-
-        // Rumble when flywheel is ready
         if (shooterReady && !wasShooterReady) {
             gamepad2.rumble(250);
         }
         wasShooterReady = shooterReady;
-
-        // Shooting
         if (shooting) {
-
             square = true;
-
-            // Calculate target velocity using AprilTag distance
             if (lastTagTime < 10) {
                 if (tagDist < 0) {
                     targetVelocity = 1180;
@@ -207,134 +194,83 @@ public class teleOp extends LinearOpMode {
                     targetVelocity = Operator.velocityM * tagDist + Operator.velocityB;
                 }
             }
-
             target = targetVelocity;
-
-            // Reverse briefly after releasing and pressing square again
-            if (lastShootTime > now - 0.3) {
-
+            if (lastShootTime > NOWcurrently - 0.3) {
                 Operator.transfer.setPower(-0.3);
                 Operator.intake.setPower(-0.15);
                 Operator.flyWheel.setVelocity(-1000);
                 Operator.gate.setPosition(Operator.closeGate);
-
                 openGate = false;
                 gatePos = "closed";
-
             } else {
-
                 Operator.flyWheel.setVelocity(target);
             }
-
-            // Feed balls when gate is open and flywheel is ready
-            if (openGate && lastShootTime < now - 1.5) {
-
+            if (openGate && lastShootTime < NOWcurrently - 1.5) {
                 if (gamepad2.left_trigger > 0.2) {
-
                     intakeAndTransfer();
-
-                } else if (isFlywheelReady(
-                        Operator.flyWheel.getVelocity(), target, 30)) {
-
+                } else if (isFlywheelReady(Operator.flyWheel.getVelocity(), target, 30)) {
                     Operator.transfer.setPower(0.85);
                     Operator.intake.setPower(0.85);
 
                 } else {
-
                     Operator.transfer.setPower(0);
                     Operator.intake.setPower(0);
                 }
             }
-
-            lastSquare = now;
-
+            lastSquare = NOWcurrently;
         } else {
-
             square = false;
-
-            // Stop targeting shortly after releasing square
-            if (lastSquare > now - 1) {
-                targetVelocity = 0;
-            }
-
-            // Flywheel controls
-            if (flyWheelTime <= now - 0.3) {
-
+            if (lastSquare > NOWcurrently - 1) targetVelocity = 0;
+            if (flyWheelTime <= NOWcurrently - 0.3) {
                 if (gamepad2.triangle && !flyWheelStatus) {
-
                     targetVelocity = 1300;
                     flyWheelStatus = true;
-                    flyWheelTime = now;
-
+                    flyWheelTime = NOWcurrently;
                 } else if (gamepad2.triangle && flyWheelStatus) {
-
                     targetVelocity = 0;
                     flyWheelStatus = false;
-                    flyWheelTime = now;
-
+                    flyWheelTime = NOWcurrently;
                 } else if (gamepad2.dpad_up) {
-
                     targetVelocity = 1400;
                     flyWheelStatus = false;
-                    flyWheelTime = now;
-
+                    flyWheelTime = NOWcurrently;
                 } else if (gamepad2.dpad_down) {
-
                     targetVelocity = 1200;
                     flyWheelStatus = false;
-                    flyWheelTime = now;
-
+                    flyWheelTime = NOWcurrently;
                 } else if (gamepad2.touchpad) {
-
                     targetVelocity = 900;
-                    flyWheelTime = now;
-
+                    flyWheelTime = NOWcurrently;
                 } else if (gamepad2.share) {
-
                     targetVelocity = -2100;
-                    flyWheelTime = now;
-
+                    flyWheelTime = NOWcurrently;
                 } else if (gamepad2.b) {
-
                     targetVelocity = 0;
                     flyWheelStatus = false;
-                    flyWheelTime = now;
+                    flyWheelTime = NOWcurrently;
                 }
             }
-
             Operator.flyWheel.setVelocity(targetVelocity);
-
             // Intake and transfer
             if (leftBumper) {
-
-                if (isFlywheelReady(
-                        Operator.flyWheel.getVelocity(), targetVelocity, 40)) {
-
+                if (isFlywheelReady(Operator.flyWheel.getVelocity(), targetVelocity, 40)) {
                     Operator.transfer.setPower(0.85);
                     Operator.intake.setPower(0.85);
-
                 } else {
-
                     Operator.transfer.setPower(0);
                     Operator.intake.setPower(0);
                 }
-
             } else {
-
                 intakeAndTransfer();
             }
-
-            lastShootTime = now;
+            lastShootTime = NOWcurrently;
         }
-
-        // Telemetry
         telemetry.addData("Velocity", Operator.flyWheel.getVelocity());
         telemetry.addData("Target Velocity", targetVelocity);
         telemetry.addData("IMU", robotOrientation.getYaw(AngleUnit.DEGREES));
         telemetry.addData("Distance to cluster", tagDist);
         telemetry.addData("Tag Yaw", tagYaw);
         telemetry.addData("Tag Bearing", tagBear);
-
         telemetry.update();
     }
 
